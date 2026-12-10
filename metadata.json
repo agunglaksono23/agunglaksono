@@ -1,0 +1,6 @@
+{
+  "name": "3S Nursing Reference — Offline PWA",
+  "description": "Aplikasi referensi keperawatan 3S (SDKI, SLKI, SIKI) offline-first berbasis IndexedDB dengan impor JSON bertahap, pencarian global, dan backup/restore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

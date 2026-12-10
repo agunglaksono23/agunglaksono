@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071B36"/>
+      <stop offset="55%" stop-color="#123C69"/>
+      <stop offset="100%" stop-color="#1B5A8E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2685C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4"/>
+  <!-- Medical cross subtle emblem top right -->
+  <path d="M368 96h28v32h32v28h-32v32h-28v-32h-32v-28h32z" fill="url(#accent)" opacity="0.92"/>
+  <!-- 3S Monogram -->
+  <text x="240" y="318" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="206" letter-spacing="-8" fill="#FFFFFF">3S</text>
+  <rect x="116" y="356" width="280" height="10" rx="5" fill="url(#accent)"/>
+  <text x="256" y="408" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="600" font-size="34" letter-spacing="6" fill="#BAE6FD">NURSING</text>
+</svg>

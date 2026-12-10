@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3S Nursing Reference — Offline PWA</title>
+  <meta name="description" content="Aplikasi referensi database keperawatan 3S (SDKI, SLKI, SIKI) offline-first berbasis IndexedDB dengan impor JSON bertahap, pencarian global, dan backup/restore." />
+  <meta property="og:title" content="3S Nursing Reference — Offline PWA" />
+  <meta property="og:description" content="Database referensi keperawatan SDKI, SLKI, dan SIKI yang berjalan offline sebagai Progressive Web App." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#071B36" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="3S Nursing" />
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/responsive.css" />
+</head>
+<body class="font-size-medium">
+  <a class="skip-link" href="#mainContent">Langsung ke konten utama</a>
+
+  <div class="app-shell">
+    <!-- Backdrop mobile drawer -->
+    <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+
+    <!-- Sidebar Navigasi -->
+    <aside class="sidebar" id="appSidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="9" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.45)" stroke-width="1.2"/>
+            <path d="M24.5 7.5h2v2.5h2.5v2h-2.5v2.5h-2V12H22v-2h2.5V7.5z" fill="#38BDF8"/>
+            <text x="16" y="25" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-weight="800" font-size="14">3S</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">3S Nursing</span>
+          <span class="brand-subtitle">Referensi Offline PWA</span>
+        </div>
+        <button type="button" class="sidebar-close-btn" data-mobile-menu-close aria-label="Tutup menu navigasi">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu Database">
+        <a href="#dashboard" class="nav-link active" data-nav-page="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="#sdki" class="nav-link" data-nav-page="sdki">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+          <span>SDKI</span>
+          <span class="nav-count" data-nav-count="SDKI">0</span>
+        </a>
+
+        <a href="#slki" class="nav-link" data-nav-page="slki">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>SLKI</span>
+          <span class="nav-count" data-nav-count="SLKI">0</span>
+        </a>
+
+        <a href="#siki" class="nav-link" data-nav-page="siki">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>SIKI</span>
+          <span class="nav-count" data-nav-count="SIKI">0</span>
+        </a>
+
+        <a href="#search" class="nav-link" data-nav-page="search">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <span>Pencarian Global</span>
+        </a>
+
+        <a href="#manage" class="nav-link" data-nav-page="manage">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+          <span>Kelola Data</span>
+          <span class="nav-count nav-count-alert" data-nav-conflicts hidden>0</span>
+        </a>
+
+        <a href="#settings" class="nav-link" data-nav-page="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          <span>Pengaturan</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-pwa-slot" data-pwa-install-slot hidden>
+          <button type="button" class="btn btn-accent btn-block" data-pwa-install-btn>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Instal Aplikasi PWA</span>
+          </button>
+        </div>
+
+        <div class="sidebar-status-box">
+          <div class="status-row">
+            <span class="status-label">Koneksi</span>
+            <span class="status-value" data-status-network>Memeriksa…</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">Database</span>
+            <span class="status-value" data-status-db>Menyiapkan…</span>
+          </div>
+        </div>
+        <p class="sidebar-disclaimer">
+          Alat bantu referensi data 3S lokal. Bukan aplikasi resmi PPNI atau pengganti buku sumber dan penilaian klinis profesional.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" data-mobile-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div class="topbar-heading">
+            <h1 class="page-title" id="topbarPageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="topbarPageSubtitle">Ringkasan database referensi keperawatan 3S lokal</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="topbar-status-text" data-topbar-status>Offline-Ready</span>
+          <button type="button" class="btn btn-primary btn-sm" data-topbar-import-shortcut>
+            Impor JSON
+          </button>
+        </div>
+      </header>
+
+      <!-- Banner Pembaruan SW (tersembunyi kecuali ada update) -->
+      <div class="update-banner" data-sw-update-banner hidden role="status">
+        <span>Pembaruan aplikasi tersedia. Muat ulang untuk versi terbaru tanpa memengaruhi data IndexedDB.</span>
+        <button type="button" class="btn btn-sm btn-accent" data-sw-reload-btn>Muat Ulang</button>
+      </div>
+
+      <!-- Konten Halaman -->
+      <main class="main-content" id="mainContent" tabindex="-1">
+
+        <!-- 1. DASHBOARD -->
+        <section id="page-dashboard" class="page-section is-active" data-page-section="dashboard" aria-label="Dashboard">
+          <div class="dashboard-quick-search card">
+            <div class="card-body">
+              <form class="quick-search-form" data-dashboard-quick-search>
+                <label for="dashboardQuickSearchInput" class="sr-only">Pencarian cepat lintas SDKI, SLKI, SIKI</label>
+                <div class="search-input-wrap">
+                  <svg class="search-input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                  </svg>
+                  <input
+                    id="dashboardQuickSearchInput"
+                    type="search"
+                    class="search-input search-input-lg"
+                    placeholder="Cari cepat kode, nama diagnosis, luaran, indikator, atau tindakan SIKI…"
+                    autocomplete="off"
+                  />
+                  <button type="submit" class="btn btn-primary">Cari Global</button>
+                </div>
+              </form>
+              <div class="quick-actions-row">
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-page="manage">Submit / Impor Batch JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-page="sdki">Buka SDKI</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-page="slki">Buka SLKI</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-page="siki">Buka SIKI</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid" data-dashboard-stats>
+            <article class="stat-card">
+              <span class="stat-label">Total Seluruh Data</span>
+              <strong class="stat-value" data-stat="total">0</strong>
+              <span class="stat-meta">Record 3S tersimpan</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Diagnosis SDKI</span>
+              <strong class="stat-value" data-stat="sdki">0</strong>
+              <span class="stat-meta">Store sdki_records</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Luaran SLKI</span>
+              <strong class="stat-value" data-stat="slki">0</strong>
+              <span class="stat-meta">Store slki_records</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Intervensi SIKI</span>
+              <strong class="stat-value" data-stat="siki">0</strong>
+              <span class="stat-meta">Store siki_records</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Penambahan Terbaru</span>
+              <strong class="stat-value" data-stat="recent-added">0</strong>
+              <span class="stat-meta">Batch impor terakhir</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Kelompok Impor</span>
+              <strong class="stat-value" data-stat="batches">0</strong>
+              <span class="stat-meta">Total sesi impor</span>
+            </article>
+          </div>
+
+          <div class="dashboard-two-col">
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Aktivitas Impor Terbaru</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-page="manage">Kelola Data</button>
+              </div>
+              <div class="card-body" data-dashboard-imports>
+                <p class="muted-text">Memuat riwayat impor…</p>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Status Penyimpanan &amp; Offline</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-goto-page="settings">Detail Sistem</button>
+              </div>
+              <div class="card-body">
+                <dl class="kv-list" data-dashboard-system>
+                  <div class="kv-row">
+                    <dt>Status Database</dt>
+                    <dd data-dash-db-status>Memeriksa…</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Status Aplikasi Offline</dt>
+                    <dd data-dash-sw-status>Memeriksa…</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Status Jaringan</dt>
+                    <dd data-dash-net-status>Memeriksa…</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Penyimpanan Lokal</dt>
+                    <dd data-dash-storage-usage>Memeriksa…</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Data Favorit</dt>
+                    <dd data-stat="favorites">0</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Konflik Tertunda</dt>
+                    <dd data-stat="conflicts">0</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 2. SDKI -->
+        <section id="page-sdki" class="page-section" data-page-section="sdki" aria-label="Database SDKI" hidden>
+          <div data-record-view-root="SDKI"></div>
+        </section>
+
+        <!-- 3. SLKI -->
+        <section id="page-slki" class="page-section" data-page-section="slki" aria-label="Database SLKI" hidden>
+          <div data-record-view-root="SLKI"></div>
+        </section>
+
+        <!-- 4. SIKI -->
+        <section id="page-siki" class="page-section" data-page-section="siki" aria-label="Database SIKI" hidden>
+          <div data-record-view-root="SIKI"></div>
+        </section>
+
+        <!-- 5. PENCARIAN GLOBAL -->
+        <section id="page-search" class="page-section" data-page-section="search" aria-label="Pencarian Global" hidden>
+          <div class="card search-panel">
+            <div class="card-body">
+              <div class="search-input-wrap">
+                <svg class="search-input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <label for="globalSearchInput" class="sr-only">Kata kunci pencarian global</label>
+                <input
+                  id="globalSearchInput"
+                  type="search"
+                  class="search-input search-input-lg"
+                  placeholder='Cari kode (mis. D.0076), nama, definisi, indikator, tindakan, atau "frasa persis"…'
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="filter-tabs" role="tablist" aria-label="Filter kategori pencarian">
+                <button type="button" class="filter-tab active" role="tab" aria-selected="true">Semua</button>
+                <button type="button" class="filter-tab" role="tab" aria-selected="false">SDKI</button>
+                <button type="button" class="filter-tab" role="tab" aria-selected="false">SLKI</button>
+                <button type="button" class="filter-tab" role="tab" aria-selected="false">SIKI</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" data-search-results></div>
+          </div>
+        </section>
+
+        <!-- 6. KELOLA DATA -->
+        <section id="page-manage" class="page-section" data-page-section="manage" aria-label="Kelola Data" hidden>
+          <div class="manage-grid">
+            <!-- Impor JSON Bertahap -->
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Impor JSON Bertahap</h2>
+                <span class="header-meta">Mendukung batch bertahap tanpa menimpa data lama</span>
+              </div>
+              <div class="card-body">
+                <input type="file" accept=".json,application/json" data-import-file hidden />
+
+                <div class="dropzone" data-import-dropzone tabindex="0" role="region" aria-label="Area unggah file JSON">
+                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <p class="dropzone-title">Seret &amp; lepas file JSON batch ke sini</p>
+                  <p class="dropzone-desc">Format kontrak <code>3s-nursing-reference</code> (SDKI, SLKI, atau SIKI). Selalu menampilkan pratinjau sebelum disimpan.</p>
+                  <div class="dropzone-actions">
+                    <button type="button" class="btn btn-primary" data-import-choose>Pilih File JSON</button>
+                    <button type="button" class="btn btn-secondary" data-import-paste>Tempel JSON</button>
+                  </div>
+                </div>
+
+                <div class="inline-note">
+                  <p><strong>Aturan Penambahan Aman:</strong> Record baru masuk otomatis; duplikat identik dilewati; jika ID sama dengan isi berbeda, konflik ditahan untuk ditinjau.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Backup & Restore -->
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Backup, Ekspor &amp; Restore</h2>
+                <span class="header-meta">Pencadangan penuh atau per kategori</span>
+              </div>
+              <div class="card-body">
+                <div class="action-stack">
+                  <div class="action-block">
+                    <h3 class="sub-heading">Backup &amp; Ekspor Data</h3>
+                    <p class="muted-text">Unduh file JSON dengan cap tanggal otomatis. Backup lengkap mencakup record, favorit, riwayat impor, pengaturan, dan konflik.</p>
+                    <div class="btn-group-wrap">
+                      <button type="button" class="btn btn-primary">Ekspor Database (Backup Lengkap)</button>
+                      <button type="button" class="btn btn-secondary" data-export-all-batch>Ekspor Semua (Format Batch)</button>
+                    </div>
+                  </div>
+
+                  <hr class="hairline" />
+
+                  <div class="action-block">
+                    <h3 class="sub-heading">Pemulihan (Restore)</h3>
+                    <p class="muted-text">Pilih file backup untuk divalidasi terlebih dahulu. Mode Merge menggabungkan data tanpa menghapus data aktif; Mode Replace membuat auto-backup sebelum mengganti data.</p>
+                    <div class="btn-group-wrap">
+                      <button type="button" class="btn btn-secondary">Restore Database (Merge)</button>
+                      <button type="button" class="btn btn-danger-outline" data-restore-replace-btn>Restore Replace (Ganti Total)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Konflik Impor -->
+          <section class="card" data-conflicts-section>
+            <div class="card-header">
+              <h2 class="card-title">Konflik Data Tertunda</h2>
+              <span class="header-meta" data-conflicts-count-label>0 konflik</span>
+            </div>
+            <div class="card-body" data-conflicts-list>
+              <p class="muted-text">Memuat daftar konflik…</p>
+            </div>
+          </section>
+
+          <!-- Kelola Data Per Kategori -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Kelola Data Per Kategori</h2>
+              <div class="filter-tabs compact" data-manage-cat-tabs role="tablist" aria-label="Pilih kategori untuk dikelola">
+                <button type="button" class="filter-tab active" data-manage-cat="SDKI" role="tab" aria-selected="true">SDKI</button>
+                <button type="button" class="filter-tab" data-manage-cat="SLKI" role="tab" aria-selected="false">SLKI</button>
+                <button type="button" class="filter-tab" data-manage-cat="SIKI" role="tab" aria-selected="false">SIKI</button>
+              </div>
+            </div>
+            <div class="card-body" data-manage-category-panel>
+              <p class="muted-text">Memuat daftar record…</p>
+            </div>
+          </section>
+
+          <!-- Riwayat Impor -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Riwayat Impor Batch</h2>
+              <span class="header-meta" data-history-count-label>0 sesi</span>
+            </div>
+            <div class="card-body" data-import-history-list>
+              <p class="muted-text">Memuat riwayat impor…</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- 7. PENGATURAN -->
+        <section id="page-settings" class="page-section" data-page-section="settings" aria-label="Pengaturan" hidden>
+          <div class="settings-grid">
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tampilan &amp; Keterbacaan</h2>
+              </div>
+              <div class="card-body">
+                <div class="form-row">
+                  <div class="form-label-group">
+                    <label for="settingFontSize">Ukuran Teks Klinis</label>
+                    <p class="muted-text">Sesuaikan ukuran teks agar nyaman dibaca pada desktop maupun ponsel.</p>
+                  </div>
+                  <select id="settingFontSize" class="filter-select" data-setting-font-size>
+                    <option value="small">Kecil (14px)</option>
+                    <option value="medium" selected>Standar (15px)</option>
+                    <option value="large">Besar (17px)</option>
+                  </select>
+                </div>
+
+                <hr class="hairline" />
+
+                <div class="form-row">
+                  <div class="form-label-group">
+                    <label for="settingThemeMode">Tema Tampilan</label>
+                    <p class="muted-text">Gunakan mode terang klinis atau mode gelap untuk pencahayaan redup.</p>
+                  </div>
+                  <select id="settingThemeMode" class="filter-select" data-setting-theme>
+                    <option value="light" selected>Terang (Klinis)</option>
+                    <option value="dark">Gelap (Dark Navy)</option>
+                    <option value="auto">Ikuti Sistem</option>
+                  </select>
+                </div>
+
+                <hr class="hairline" />
+
+                <div class="form-row">
+                  <div class="form-label-group">
+                    <label for="settingMaxImportSize">Batas Ukuran File Impor (MB)</label>
+                    <p class="muted-text">Melindungi memori browser saat mengimpor JSON berukuran besar.</p>
+                  </div>
+                  <select id="settingMaxImportSize" class="filter-select" data-setting-max-import>
+                    <option value="10">10 MB</option>
+                    <option value="25" selected>25 MB</option>
+                    <option value="50">50 MB</option>
+                    <option value="100">100 MB</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Informasi Aplikasi &amp; PWA Offline</h2>
+              </div>
+              <div class="card-body">
+                <dl class="kv-list">
+                  <div class="kv-row">
+                    <dt>Nama Aplikasi</dt>
+                    <dd>3S Nursing Reference — Offline PWA</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Versi Aplikasi / Skema</dt>
+                    <dd class="tabular-nums" data-setting-versions>v1.0.0 · DB v1 · Skema v1</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Status Service Worker</dt>
+                    <dd data-setting-sw-status>Memeriksa…</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Status Jaringan</dt>
+                    <dd data-setting-net-status>Memeriksa…</dd>
+                  </div>
+                  <div class="kv-row">
+                    <dt>Estimasi Penyimpanan</dt>
+                    <dd class="tabular-nums" data-setting-storage>Memeriksa…</dd>
+                  </div>
+                </dl>
+
+                <div class="btn-group-wrap" style="margin-top: 16px;">
+                  <button type="button" class="btn btn-secondary btn-sm" data-sw-check-btn>Periksa Pembaruan PWA</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-ios-install-guide-btn hidden>Panduan Instal iOS</button>
+                </div>
+
+                <div class="inline-note" style="margin-top: 14px;">
+                  <p><strong>Persyaratan Service Worker:</strong> Fitur instalasi PWA dan cache offline aktif melalui protokol <code>HTTPS</code> atau <code>localhost</code>. Membuka <code>index.html</code> langsung melalui <code>file://</code> tidak mengaktifkan Service Worker.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Pemeriksaan Integritas Database -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pemeriksaan Integritas &amp; Pemeliharaan</h2>
+              <button type="button" class="btn btn-primary btn-sm" data-integrity-check-btn>Jalankan Pemeriksaan Integritas</button>
+            </div>
+            <div class="card-body">
+              <div data-integrity-report>
+                <p class="muted-text">Klik tombol "Jalankan Pemeriksaan Integritas" untuk memverifikasi seluruh object store, indeks, dan konsistensi record di IndexedDB.</p>
+              </div>
+              <hr class="hairline" />
+              <div class="danger-zone">
+                <div>
+                  <h3 class="sub-heading">Reset Database Lokal</h3>
+                  <p class="muted-text">Menghapus seluruh record, riwayat impor, dan favorit dari IndexedDB. Wajib membuat backup dan konfirmasi eksplisit terlebih dahulu.</p>
+                </div>
+                <button type="button" class="btn btn-danger-outline btn-sm" data-reset-db-btn>Reset Database</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Urutan pemuatan modul (ketergantungan terjaga) -->
+  <script defer src="/js/utils.js"></script>
+  <script defer src="/js/notifications.js"></script>
+  <script defer src="/js/schema.js"></script>
+  <script defer src="/js/database.js"></script>
+  <script defer src="/js/import-json.js"></script>
+  <script defer src="/js/export-json.js"></script>
+  <script defer src="/js/search.js"></script>
+  <script defer src="/js/record-view.js"></script>
+  <script defer src="/js/sdki.js"></script>
+  <script defer src="/js/slki.js"></script>
+  <script defer src="/js/siki.js"></script>
+  <script defer src="/js/dashboard.js"></script>
+  <script defer src="/js/settings.js"></script>
+  <script defer src="/js/navigation.js"></script>
+  <script defer src="/js/app.js"></script>
+</body>
+</html>
